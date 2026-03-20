@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Banks - LifeLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #E53935;
+            --primary-red-hover: #D32F2F;
+            --text-dark: #1F2937;
+            --text-gray: #6B7280;
+            --bg-light: #F9FAFB;
+            --border-color: #E5E7EB;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        /* Header */
+                header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            background-color: white;
+            border-bottom: 1px solid #E5E7EB;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo svg {
+            width: 30px;
+            height: 30px;
+            fill: var(--primary-red);
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--primary-red);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-outline {
+            padding: 0.5rem 1.5rem;
+            border: 1px solid var(--primary-red);
+            color: var(--primary-red);
+            background: transparent;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-red);
+            color: white;
+        }
+
+        .btn-solid {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            background: var(--primary-red);
+            color: white;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-solid:hover {
+            background: var(--primary-red-hover);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Search Bar */
+        .search-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input-wrapper svg {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            fill: var(--text-gray);
+            width: 20px;
+            height: 20px;
+        }
+
+        .search-input-wrapper input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-input-wrapper input:focus {
+            border-color: var(--primary-red);
+        }
+
+        .btn-location {
+            padding: 0 1.5rem;
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Blood Banks List */
+        .blood-banks-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .card-title-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background-color: #FEE2E2;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--primary-red);
+        }
+
+        .card-title h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .tags {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .tag-moderate { background: #FEF3C7; color: #92400E; }
+        .tag-verified { background: #DBEAFE; color: #1E40AF; display: flex; align-items: center; gap: 4px;}
+
+        .distance {
+            color: var(--primary-red);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .blood-availability {
+            background-color: #F9FAFB;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .blood-availability-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .blood-availability-header span:last-child {
+            color: var(--text-gray);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .blood-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            text-align: center;
+        }
+
+        .blood-item {
+            background: white;
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .blood-type {
+            color: var(--primary-red);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .blood-count {
+            font-weight: 600;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-manage {
+            flex: 1;
+            padding: 0.75rem;
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-contact {
+            flex: 1;
+            padding: 0.75rem;
+            background: white;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Register Banner */
+        .register-banner {
+            background: linear-gradient(135deg, #E53935 0%, #C2185B 100%);
+            border-radius: 16px;
+            padding: 2rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+
+        .register-banner h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .register-banner p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .btn-register-now {
+            padding: 0.75rem 2rem;
+            background: white;
+            color: var(--primary-red);
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-register-now:hover {
+            transform: scale(1.05);
+        }
+
+        /* Footer Placeholder */
+        footer {
+            background-color: #111827;
+            color: white;
+            padding: 3rem 5%;
+            text-align: center;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-gray);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .form-group input:focus {
+            border-color: var(--primary-red);
+        }
+
+        .blood-type-inputs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .blood-type-input label {
+            text-align: center;
+            color: var(--primary-red);
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .register-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 1.5rem;
+            }
+            .blood-type-inputs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+<style>
+
+        /* Request Blood Modal Styles */
+        .req-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .req-modal.active { display: flex; }
+        .req-modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .req-close-btn { position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.5rem; cursor: pointer; color: #6B7280; }
+        .req-modal-content h2 { margin-bottom: 1.5rem; color: #1F2937; }
+        .req-form-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .req-form-row .req-form-group { flex: 1; }
+        .req-form-group { margin-bottom: 1rem; }
+        .req-form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; }
+        .req-form-group input, .req-form-group select, .req-form-group textarea {
+            width: 100%; padding: 0.75rem; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 1rem; outline: none; background-color: white;
+        }
+        .req-form-group input:focus, .req-form-group select:focus, .req-form-group textarea:focus { border-color: #E53935; }
+        .req-btn-submit { width: 100%; padding: 1rem; background-color: #E53935; color: white; border: none; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+
+</style>
+
+    <style>
+        /* ============ FLOATING CHAT BUTTON (Global) ============ */
+        .float-chat-global {
+            position: fixed;
+            bottom: 26px;
+            right: 26px;
+            z-index: 9999;
+            background: #E53935;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 13px 20px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-family: 'Inter', sans-serif;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 22px rgba(230, 57, 70, .5);
+            transition: all .2s;
+        }
+        .float-chat-global:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(230, 57, 70, .55); }
+        .float-chat-ic {
+            width: 28px; height: 28px;
+            background: rgba(255,255,255,.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem;
+        }
+        /* ============ CHATBOT WINDOW ============ */
+        .chatbot-window {
+            display: none;
+            position: fixed;
+            bottom: 90px;
+            right: 26px;
+            width: 360px;
+            max-height: 520px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+            z-index: 10000;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+        .chatbot-window.open { display: flex; }
+        .chatbot-header {
+            background: #E53935;
+            color: white;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chatbot-avatar {
+            width: 40px; height: 40px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+        .chatbot-header-info h4 { margin: 0; font-size: 1rem; }
+        .chatbot-header-info span { font-size: .78rem; opacity: .85; }
+        .chatbot-close {
+            margin-left: auto;
+            background: none; border: none; color: white;
+            font-size: 1.4rem; cursor: pointer; line-height: 1;
+        }
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f9fafb;
+        }
+        .chat-msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: .88rem;
+            line-height: 1.5;
+        }
+        .chat-msg.bot {
+            background: white;
+            border: 1px solid #e5e7eb;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .chat-msg.user {
+            background: #E53935;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .chatbot-input-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: .8rem 1rem;
+            border-top: 1px solid #e5e7eb;
+            background: white;
+        }
+        .chatbot-input {
+            flex: 1;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 25px;
+            padding: 9px 16px;
+            font-size: .88rem;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            transition: border-color .2s;
+        }
+        .chatbot-input:focus { border-color: #E53935; }
+        .chatbot-send {
+            width: 38px; height: 38px;
+            background: #E53935; color: white;
+            border: none; border-radius: 50%;
+            cursor: pointer; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: background .2s;
+        }
+        .chatbot-send:hover { background: #D32F2F; }
+        .chatbot-mic {
+            width: 38px; height: 38px;
+            background: #E53935; color: white;
+            border: none; border-radius: 50%;
+            cursor: pointer; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: all .2s;
+        }
+        .chatbot-mic.listening { background: #4caf50; animation: pulse .8s infinite; }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    </style>
+
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+            LifeLink
+        </div>
+        <nav>
+            <a href="home.html">Home</a>
+            <a href="finddonors.html">Find Donors</a>
+            <a href="bloodbanks.html" class="active">Blood Banks</a>
+            <a href="emergency.html">Emergency</a>
+            <a href="user_dashboard.html">Dashboard</a>
+            <a href="about_page.html">About</a>
+        </nav>
+        <div class="header-actions">
+            <button class="btn-outline" onclick="window.location.href='home.html#regSection'">Register as Donor</button>
+            <button class="btn-solid" id="openRequestBtn">Request Blood</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Search Bar -->
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+                <input type="text" placeholder="Search blood banks by name or location...">
+            </div>
+            <button class="btn-location">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                Use My Location
+            </button>
+        </div>
+
+        <!-- Blood Banks Current List-->
+        <div class="blood-banks-list" id="blood-banks-container">
+            <!-- Initial Card Example 1 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon">
+                            <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+                        </div>
+                        <div class="card-title">
+                            <h3>City Central Blood Bank</h3>
+                            <div class="tags">
+                                <span class="tag tag-moderate">Moderate</span>
+                                <span class="tag tag-verified">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 2px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                    Verified
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="distance">1.2 km</div>
+                </div>
+                
+                <div class="card-info">
+                    <div class="info-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                        123 Medical Plaza, Downtown
+                    </div>
+                    <div class="info-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                        +1 234-567-9001
+                    </div>
+                    <div class="info-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                        24/7
+                    </div>
+                </div>
+
+                <div class="blood-availability">
+                    <div class="blood-availability-header">
+                        <span>Blood Availability</span>
+                        <span>Total: 156 units</span>
+                    </div>
+                    <div class="blood-grid">
+                        <div class="blood-item"><div class="blood-type">O+</div><div class="blood-count">45</div></div>
+                        <div class="blood-item"><div class="blood-type">O-</div><div class="blood-count">12</div></div>
+                        <div class="blood-item"><div class="blood-type">A+</div><div class="blood-count">38</div></div>
+                        <div class="blood-item"><div class="blood-type">A-</div><div class="blood-count">8</div></div>
+                        <div class="blood-item"><div class="blood-type">B+</div><div class="blood-count">28</div></div>
+                        <div class="blood-item"><div class="blood-type">B-</div><div class="blood-count">6</div></div>
+                        <div class="blood-item"><div class="blood-type">AB+</div><div class="blood-count">15</div></div>
+                        <div class="blood-item"><div class="blood-type">AB-</div><div class="blood-count">4</div></div>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn-manage">Manage</button>
+                    <button class="btn-contact">Contact</button>
+                </div>
+            </div>
+            
+            <!-- Initial Card Example 2 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon">
+                            <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+                        </div>
+                        <div class="card-title">
+                            <h3>Memorial Hospital Blood Center</h3>
+                            <div class="tags">
+                                <span class="tag tag-moderate">Moderate</span>
+                                <span class="tag tag-verified">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 2px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                    Verified
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="distance">3.5 km</div>
+                </div>
+                
+                <div class="card-info">
+                    <div class="info-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                        456 Healthcare Ave, Riverside
+                    </div>
+                    <div class="info-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                        +1 234-567-9002
+                    </div>
+                    <div class="info-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                        8:00 AM - 8:00 PM
+                    </div>
+                </div>
+
+                <div class="blood-availability">
+                    <div class="blood-availability-header">
+                        <span>Blood Availability</span>
+                        <span>Total: 190 units</span>
+                    </div>
+                    <div class="blood-grid">
+                        <div class="blood-item"><div class="blood-type">O+</div><div class="blood-count">52</div></div>
+                        <div class="blood-item"><div class="blood-type">O-</div><div class="blood-count">18</div></div>
+                        <div class="blood-item"><div class="blood-type">A+</div><div class="blood-count">41</div></div>
+                        <div class="blood-item"><div class="blood-type">A-</div><div class="blood-count">11</div></div>
+                        <div class="blood-item"><div class="blood-type">B+</div><div class="blood-count">33</div></div>
+                        <div class="blood-item"><div class="blood-type">B-</div><div class="blood-count">9</div></div>
+                        <div class="blood-item"><div class="blood-type">AB+</div><div class="blood-count">19</div></div>
+                        <div class="blood-item"><div class="blood-type">AB-</div><div class="blood-count">7</div></div>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn-manage">Manage</button>
+                    <button class="btn-contact">Contact</button>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Register Banner -->
+        <div class="register-banner">
+            <div>
+                <h2>Register Your Blood Bank</h2>
+                <p>Join our network and help save more lives by making your inventory accessible to those in need.</p>
+            </div>
+            <button class="btn-register-now" id="openModalBtn">
+                + Register Now
+            </button>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 LifeLink. Connecting donors with those in need. Every drop counts in saving lives.</p>
+    </footer>
+
+    <!-- Registration Modal -->
+    <div class="modal" id="registrationModal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModalBtn">&times;</span>
+            <h2>Register Blood Bank</h2>
+            <form id="bloodBankForm">
+                <div class="form-group">
+                    <label for="bankName">Blood Bank Name</label>
+                    <input type="text" id="bankName" required placeholder="e.g. City Central Blood Bank">
+                </div>
+                <div class="form-group">
+                    <label for="bankAddress">Address</label>
+                    <input type="text" id="bankAddress" required placeholder="e.g. 123 Medical Plaza, Downtown">
+                </div>
+                <div class="form-group">
+                    <label for="bankPhone">Phone Number</label>
+                    <input type="text" id="bankPhone" required placeholder="e.g. +1 234-567-9001">
+                </div>
+                <div class="form-group">
+                    <label for="bankHours">Operating Hours</label>
+                    <input type="text" id="bankHours" required placeholder="e.g. 24/7 or 8:00 AM - 5:00 PM">
+                </div>
+                
+                <h3 style="margin-top: 1.5rem; font-size: 1rem; color: var(--text-dark);">Current Blood Inventory (Units)</h3>
+                <div class="blood-type-inputs">
+                    <div class="form-group blood-type-input">
+                        <label>O+</label>
+                        <input type="number" id="o_pos" min="0" value="0" required>
+                    </div>
+                    <div class="form-group blood-type-input">
+                        <label>O-</label>
+                        <input type="number" id="o_neg" min="0" value="0" required>
+                    </div>
+                    <div class="form-group blood-type-input">
+                        <label>A+</label>
+                        <input type="number" id="a_pos" min="0" value="0" required>
+                    </div>
+                    <div class="form-group blood-type-input">
+                        <label>A-</label>
+                        <input type="number" id="a_neg" min="0" value="0" required>
+                    </div>
+                    <div class="form-group blood-type-input">
+                        <label>B+</label>
+                        <input type="number" id="b_pos" min="0" value="0" required>
+                    </div>
+                    <div class="form-group blood-type-input">
+                        <label>B-</label>
+                        <input type="number" id="b_neg" min="0" value="0" required>
+                    </div>
+                    <div class="form-group blood-type-input">
+                        <label>AB+</label>
+                        <input type="number" id="ab_pos" min="0" value="0" required>
+                    </div>
+                    <div class="form-group blood-type-input">
+                        <label>AB-</label>
+                        <input type="number" id="ab_neg" min="0" value="0" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Submit Registration</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('registrationModal');
+        const openBtn = document.getElementById('openModalBtn');
+        const closeBtn = document.getElementById('closeModalBtn');
+        const form = document.getElementById('bloodBankForm');
+        const container = document.getElementById('blood-banks-container');
+
+        // Open modal
+        openBtn.addEventListener('click', () => {
+            modal.classList.add('active');
+        });
+
+        // Close modal
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+
+        // Handle form submission
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Get form values
+            const name = document.getElementById('bankName').value;
+            const address = document.getElementById('bankAddress').value;
+            const phone = document.getElementById('bankPhone').value;
+            const hours = document.getElementById('bankHours').value;
+
+            // Get blood counts
+            const o_pos = parseInt(document.getElementById('o_pos').value) || 0;
+            const o_neg = parseInt(document.getElementById('o_neg').value) || 0;
+            const a_pos = parseInt(document.getElementById('a_pos').value) || 0;
+            const a_neg = parseInt(document.getElementById('a_neg').value) || 0;
+            const b_pos = parseInt(document.getElementById('b_pos').value) || 0;
+            const b_neg = parseInt(document.getElementById('b_neg').value) || 0;
+            const ab_pos = parseInt(document.getElementById('ab_pos').value) || 0;
+            const ab_neg = parseInt(document.getElementById('ab_neg').value) || 0;
+
+            const total = o_pos + o_neg + a_pos + a_neg + b_pos + b_neg + ab_pos + ab_neg;
+
+            // Create new card HTML
+            const cardHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon">
+                                <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+                            </div>
+                            <div class="card-title">
+                                <h3>${name}</h3>
+                                <div class="tags">
+                                    <span class="tag tag-moderate">New</span>
+                                    <span class="tag tag-verified">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 2px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                        Pending Verification
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="distance">Nearby</div>
+                    </div>
+                    
+                    <div class="card-info">
+                        <div class="info-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                            ${address}
+                        </div>
+                        <div class="info-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                            ${phone}
+                        </div>
+                        <div class="info-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                            ${hours}
+                        </div>
+                    </div>
+
+                    <div class="blood-availability">
+                        <div class="blood-availability-header">
+                            <span>Blood Availability</span>
+                            <span>Total: ${total} units</span>
+                        </div>
+                        <div class="blood-grid">
+                            <div class="blood-item"><div class="blood-type">O+</div><div class="blood-count">${o_pos}</div></div>
+                            <div class="blood-item"><div class="blood-type">O-</div><div class="blood-count">${o_neg}</div></div>
+                            <div class="blood-item"><div class="blood-type">A+</div><div class="blood-count">${a_pos}</div></div>
+                            <div class="blood-item"><div class="blood-type">A-</div><div class="blood-count">${a_neg}</div></div>
+                            <div class="blood-item"><div class="blood-type">B+</div><div class="blood-count">${b_pos}</div></div>
+                            <div class="blood-item"><div class="blood-type">B-</div><div class="blood-count">${b_neg}</div></div>
+                            <div class="blood-item"><div class="blood-type">AB+</div><div class="blood-count">${ab_pos}</div></div>
+                            <div class="blood-item"><div class="blood-type">AB-</div><div class="blood-count">${ab_neg}</div></div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="btn-manage">Manage</button>
+                        <button class="btn-contact">Contact</button>
+                    </div>
+                </div>
+            `;
+
+            // Append new card
+            container.insertAdjacentHTML('beforeend', cardHTML);
+
+            // Reset form and close modal
+            form.reset();
+            modal.classList.remove('active');
+            
+            // Scroll to the new card
+            container.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    </script>
+
+    <!-- Request Blood Modal -->
+    <div class="req-modal" id="requestModalGlobal">
+        <div class="req-modal-content">
+            <span class="req-close-btn" id="closeRequestBtnGlobal">&times;</span>
+            <h2>Create Emergency Blood Request</h2>
+            <form id="bloodRequestFormGlobal">
+                <div class="req-form-group">
+                    <label for="patientName">Patient Name</label>
+                    <input type="text" id="patientNameGlobal" required placeholder="Full Name">
+                </div>
+                <div class="req-form-row">
+                    <div class="req-form-group">
+                        <label for="bloodGroup">Blood Group Needed</label>
+                        <select id="bloodGroupGlobal" required>
+                            <option value="">Select Type</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div class="req-form-group">
+                        <label for="unitsNeeded">Units Needed</label>
+                        <input type="number" id="unitsNeededGlobal" required min="1" placeholder="e.g. 2">
+                    </div>
+                </div>
+                <div class="req-form-row">
+                    <div class="req-form-group">
+                        <label for="severityLevel">Severity</label>
+                        <select id="severityLevelGlobal" required>
+                            <option value="critical">Critical</option>
+                            <option value="urgent">Urgent</option>
+                            <option value="moderate">Moderate</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="req-form-group">
+                    <label for="contactInfo">Contact Phone</label>
+                    <input type="text" id="contactInfoGlobal" required placeholder="+1 234 567 8900">
+                </div>
+                <div class="req-form-group">
+                    <label for="hospitalInfo">Hospital & Location</label>
+                    <input type="text" id="hospitalInfoGlobal" required placeholder="e.g. City General Hospital, Downtown">
+                </div>
+                <div class="req-form-group">
+                    <label for="medicalReport">Medical Report / Case Reason</label>
+                    <input type="text" id="medicalReportGlobal" required placeholder="e.g. Emergency Surgery, Accident Victim">
+                </div>
+                <div class="req-form-group">
+                    <label for="additionalNotes">Additional Notes</label>
+                    <textarea id="additionalNotesGlobal" rows="3" placeholder="Any specific requirements..."></textarea>
+                </div>
+                <button type="submit" class="req-btn-submit">Submit Request</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        // Modal Logic Unified
+        (function(){
+            const modal = document.getElementById('requestModalGlobal');
+            const openBtn = document.getElementById('openRequestBtn');
+            const closeBtn = document.getElementById('closeRequestBtnGlobal');
+            const form = document.getElementById('bloodRequestFormGlobal');
+            
+            if(openBtn) { openBtn.addEventListener('click', () => { modal.classList.add('active'); }); }
+            if(closeBtn) { closeBtn.addEventListener('click', () => { modal.classList.remove('active'); }); }
+            window.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.remove('active'); } });
+            
+            if(form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    modal.classList.remove('active');
+                    alert('Blood Request Submitted Successfully!');
+                });
+            }
+        })();
+    </script>
+
+
+    <!-- Floating Chat Button (Global) -->
+    <button class="float-chat-global" id="chatToggleBtn">
+        <div class="float-chat-ic">&#128172;</div>
+        Talk with Us
+    </button>
+
+    <!-- Chatbot Window -->
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <div class="chatbot-avatar">&#128241;</div>
+            <div class="chatbot-header-info">
+                <h4>Talk with Us</h4>
+                <span>Choose voice or text</span>
+            </div>
+            <button class="chatbot-close" id="chatCloseBtn">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="chat-msg bot">
+                &#128075; Hi! I'm the LifeLink assistant. How can I help you today?<br><br>
+                You can ask me about:<br>
+                &bull; <strong>Finding blood donors</strong><br>
+                &bull; <strong>Registration as a donor</strong><br>
+                &bull; <strong>Emergency blood requests</strong><br>
+                &bull; <strong>Blood banks near you</strong>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input class="chatbot-input" id="chatInput" type="text" placeholder="Type your message..." />
+            <button class="chatbot-send" id="chatSendBtn">&#10148;</button>
+            <button class="chatbot-mic" id="chatMicBtn" title="Voice Input">&#127908;</button>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        const toggleBtn = document.getElementById('chatToggleBtn');
+        const closeBtn = document.getElementById('chatCloseBtn');
+        const window_ = document.getElementById('chatbotWindow');
+        const input = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('chatSendBtn');
+        const micBtn = document.getElementById('chatMicBtn');
+        const msgs = document.getElementById('chatMessages');
+
+        if (!toggleBtn) return;
+
+        toggleBtn.addEventListener('click', () => window_.classList.toggle('open'));
+        closeBtn.addEventListener('click', () => window_.classList.remove('open'));
+
+        function appendMsg(text, type) {
+            const div = document.createElement('div');
+            div.className = 'chat-msg ' + type;
+            div.innerHTML = text;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function getBotResponse(msg) {
+            const m = msg.toLowerCase();
+            if (m.includes('donor') || m.includes('donate') || m.includes('register'))
+                return '&#10084; You can register as a donor by scrolling to the <a href="home.html#regSection" style="color:#E53935">Register section</a> on our homepage. It takes less than 2 minutes!';
+            if (m.includes('blood bank') || m.includes('bloodbank'))
+                return '&#127973; Visit our <a href="bloodbanks.html" style="color:#E53935">Blood Banks</a> page to find verified blood banks near your location.';
+            if (m.includes('emergency') || m.includes('urgent'))
+                return '&#128680; For emergency blood requests, please visit our <a href="emergency.html" style="color:#E53935">Emergency</a> page or click "Request Blood" in the navigation bar.';
+            if (m.includes('find') || m.includes('search') || m.includes('need blood'))
+                return '&#128269; You can find active blood donors on our <a href="finddonors.html" style="color:#E53935">Find Donors</a> page. Use the search and filter tools to narrow results!';
+            if (m.includes('dashboard') || m.includes('account') || m.includes('history'))
+                return '&#128203; Check your donation history and profile on the <a href="user_dashboard.html" style="color:#E53935">Dashboard</a>.';
+            if (m.includes('hello') || m.includes('hi') || m.includes('hey'))
+                return '&#128075; Hello there! How can I assist you today with LifeLink?';
+            if (m.includes('thank'))
+                return '&#128522; You're welcome! Is there anything else I can help you with?';
+            if (m.includes('blood type') || m.includes('blood group') || m.includes('compatible'))
+                return '&#129656; Common compatibility: O- is universal donor, AB+ is universal recipient. Our platform matches you with compatible donors automatically!';
+            if (m.includes('contact') || m.includes('help') || m.includes('support'))
+                return '&#128222; You can reach our support team via the About page. We are available 24/7 for emergencies!';
+            return '&#129300; I'm not sure about that. Try asking about <strong>donors</strong>, <strong>blood banks</strong>, <strong>emergency requests</strong>, or <strong>registration</strong>. Or visit our <a href="about_page.html" style="color:#E53935">About</a> page for more info!';
+        }
+
+        function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+            appendMsg(text, 'user');
+            input.value = '';
+            setTimeout(() => appendMsg(getBotResponse(text), 'bot'), 700);
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+        // Voice Input
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recog = new SpeechRecognition();
+            recog.continuous = false;
+            recog.interimResults = false;
+            recog.lang = 'en-US';
+            recog.onresult = (e) => {
+                input.value = e.results[0][0].transcript;
+                micBtn.classList.remove('listening');
+                sendMessage();
+            };
+            recog.onend = () => micBtn.classList.remove('listening');
+            micBtn.addEventListener('click', () => {
+                micBtn.classList.toggle('listening');
+                if (micBtn.classList.contains('listening')) recog.start();
+                else recog.stop();
+            });
+        } else {
+            micBtn.title = 'Voice not supported in this browser';
+            micBtn.style.opacity = '0.5';
+        }
+    })();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - LifeLink</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #E53935; --primary-red-hover: #D32F2F;
+            --text-dark: #1F2937; --text-gray: #6B7280; --text-light: #9CA3AF;
+            --bg-light: #F9FAFB; --bg-white: #FFFFFF;
+            --border-color: #E5E7EB;
+            --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --pink-bg: #E91E63; --green-bg: #10B981; --orange-bg: #F97316; --blue-bg: #3B82F6;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); }
+        
+        /* Layout components */
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem 5%; }
+        .grid-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem; }
+        .card { background: var(--bg-white); border-radius: 16px; padding: 1.5rem; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); margin-bottom: 2rem; }
+        .card-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        
+        /* Utilities */
+        .flex { display: flex; } .justify-between { justify-content: space-between; } .align-center { align-items: center; } .gap-2 { gap: 0.5rem; } .gap-4 { gap: 1rem; }
+        .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .text-gray { color: var(--text-gray); }
+        .hidden { display: none !important; }
+        
+        /* Buttons */
+        .btn { padding: 0.5rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
+        .btn-solid { background: var(--primary-red); color: white; }
+        .btn-solid:hover { background: var(--primary-red-hover); }
+        .btn-outline { background: white; border: 1px solid var(--primary-red); color: var(--primary-red); }
+        .btn-outline:hover { background: var(--bg-light); }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            background-color: white;
+            border-bottom: 1px solid #E5E7EB;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+        nav { display: flex; gap: 2rem; }
+        nav a { text-decoration: none; color: var(--text-dark); font-weight: 500; transition: color 0.2s; }
+        nav a:hover, nav a.active { color: var(--primary-red); }
+        .header-actions { display: flex; gap: 1rem; align-items: center; }
+        
+        /* Icons */
+        .icon-btn { position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-light); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .icon-btn:hover { background: var(--border-color); }
+        .badge { position: absolute; top: -5px; right: -5px; background: var(--primary-red); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; }
+        .profile-btn { background: var(--primary-red); color: white; font-weight: bold; font-size: 1.2rem; }
+
+        /* --- DASHBOARD SECTION CSS --- */
+        .welcome-header { margin-bottom: 2rem; }
+        .welcome-header h1 { font-size: 2rem; display: flex; align-items: center; gap: 0.5rem; }
+        
+        /* Availability */
+        .availability-card { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; margin-bottom: 2rem; }
+        .toggle-switch { position: relative; width: 50px; height: 26px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--text-light); transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--green-bg); }
+        input:checked + .slider:before { transform: translateX(24px); }
+        
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { border-radius: 16px; padding: 1.5rem; color: white; position: relative; overflow: hidden; }
+        .stat-card .bg-icon { position: absolute; right: 1rem; top: 1rem; opacity: 0.2; font-size: 2rem; }
+        .stat-card h3 { font-size: 0.9rem; font-weight: 500; margin-bottom: 0.5rem; opacity: 0.9; }
+        .stat-card .val { font-size: 2.5rem; font-weight: 700; }
+        .bg-pink { background: var(--pink-bg); } .bg-green { background: var(--green-bg); } .bg-orange { background: var(--orange-bg); } .bg-blue { background: var(--blue-bg); }
+        
+        /* Progress Bar */
+        .progress-bar-bg { background: var(--border-color); height: 12px; border-radius: 10px; overflow: hidden; margin-top: 1rem; margin-bottom: 0.5rem; }
+        .progress-bar-fill { height: 100%; background: var(--pink-bg); border-radius: 10px; width: 74%; }
+        
+        /* Lists */
+        .list-item { padding: 1rem 0; border-bottom: 1px solid var(--border-color); }
+        .list-item:last-child { border-bottom: none; }
+        
+        .donation-item { display: grid; grid-template-columns: min-content 1fr auto; gap: 1rem; align-items: center; }
+        .blood-icon { width: 40px; height: 40px; background: #FEE2E2; color: var(--primary-red); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: bold; }
+        .badge-status { font-size: 0.75rem; padding: 0.25rem 0.5rem; border-radius: 20px; font-weight: 600; }
+        .badge-completed { background: #D1FAE5; color: #065F46; }
+        
+        .grid-info { display: grid; grid-template-columns: 1fr 1fr 2fr; margin-top: 1rem; margin-bottom: 1rem; }
+        .grid-info div span { display: block; font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.2rem; }
+        .btn-full-gray { width: 100%; padding: 0.75rem; background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; font-weight: 600; text-align: center; color: var(--text-dark); cursor: pointer; transition: background 0.2s; }
+        .btn-full-gray:hover { background: #E5E7EB; }
+
+        /* Chart */
+        .chart-container { display: flex; align-items: flex-end; justify-content: space-between; height: 150px; margin-top: 2rem; padding: 0 1rem; }
+        .bar-col { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--text-gray); }
+        .bar { width: 30px; border-radius: 6px; }
+        .bar.active { background: linear-gradient(to bottom, #E91E63, #D81B60); }
+        .bar.inactive { background: #E5E7EB; height: 140px; }
+
+        /* Sidebars */
+        .appointment-card { background: var(--bg-light); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--primary-red); }
+        .urgent-card { padding: 1rem; border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 1rem; }
+        .badge-urgent { background: #FEE2E2; color: #DC2626; }
+        .badge-moderate { background: #FEF3C7; color: #D97706; }
+        .icon-text { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text-gray); margin-bottom: 0.5rem; }
+        .health-tip { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .health-tip-icon { width: 32px; height: 32px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; }
+
+        /* --- PROFILE SECTION CSS --- */
+        .profile-banner { background: linear-gradient(135deg, #E53935 0%, #C2185B 100%); height: 180px; border-radius: 16px 16px 0 0; position: relative; margin-bottom: 80px; }
+        .profile-info-band { background: white; padding: 1.5rem 2rem; border-radius: 0 0 16px 16px; box-shadow: var(--card-shadow); display: flex; justify-content: space-between; align-items: flex-end; position: relative; margin-top: -100px; }
+        .profile-avatar { width: 120px; height: 120px; background: white; border-radius: 16px; padding: 10px; position: absolute; top: -60px; left: 2rem; box-shadow: var(--card-shadow); }
+        .profile-avatar-inner { width: 100%; height: 100%; background: #FEE2E2; color: var(--primary-red); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+        .profile-details { margin-left: 140px; }
+        .profile-name { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .profile-tags { display: flex; gap: 0.5rem; align-items: center; }
+        .badge-tag { background: #F3F4F6; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        .tag-o { background: #FEE2E2; color: #DC2626; }
+        .tag-avail { background: #D1FAE5; color: #065F46; }
+        
+        .tabs { display: flex; gap: 2rem; border-bottom: 1px solid var(--border-color); margin-bottom: 2rem; }
+        .tab { padding: 1rem 0; font-weight: 600; color: var(--text-gray); cursor: pointer; border-bottom: 2px solid transparent; }
+        .tab.active { color: var(--primary-red); border-bottom-color: var(--primary-red); }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+        .info-item { display: flex; align-items: flex-start; gap: 1rem; }
+        .info-item svg { width: 20px; height: 20px; fill: var(--text-light); margin-top: 2px; }
+        .info-item div span { display: block; font-size: 0.85rem; color: var(--text-light); margin-bottom: 0.25rem; }
+        .info-item div p { font-weight: 500; }
+        
+        .donation-status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+        .status-box { padding: 1rem; border-radius: 8px; }
+        .status-box.red { background: #FEF2F2; color: #991B1B; }
+        .status-box.green { background: #F0FDF4; color: #166534; }
+        
+        .impact-card { background: #FEF2F2; border-radius: 12px; padding: 2rem; text-align: center; }
+        .huge-heart { width: 80px; height: 80px; background: var(--primary-red); color: white; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1rem; }
+        .impact-num { font-size: 3rem; font-weight: 800; color: #111827; }
+        
+        .score-box { background: #FEFCE8; border: 1px solid #FEF08A; padding: 1.5rem; border-radius: 12px; margin-top: 1.5rem; }
+        .progress-bar-small { background: var(--border-color); height: 8px; border-radius: 4px; margin-top: 0.5rem; }
+        .progress-bar-small-fill { background: var(--pink-bg); height: 100%; border-radius: 4px; width: 60%; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 500px; position: relative; }
+        .close-btn { position: absolute; right: 1.5rem; top: 1.5rem; font-size: 1.5rem; cursor: pointer; color: var(--text-gray); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; outline: none; }
+    </style>
+<style>
+
+        /* Request Blood Modal Styles */
+        .req-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+        .req-modal.active { display: flex; }
+        .req-modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .req-close-btn { position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.5rem; cursor: pointer; color: #6B7280; }
+        .req-modal-content h2 { margin-bottom: 1.5rem; color: #1F2937; }
+        .req-form-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .req-form-row .req-form-group { flex: 1; }
+        .req-form-group { margin-bottom: 1rem; }
+        .req-form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; }
+        .req-form-group input, .req-form-group select, .req-form-group textarea {
+            width: 100%; padding: 0.75rem; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 1rem; outline: none; background-color: white;
+        }
+        .req-form-group input:focus, .req-form-group select:focus, .req-form-group textarea:focus { border-color: #E53935; }
+        .req-btn-submit { width: 100%; padding: 1rem; background-color: #E53935; color: white; border: none; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+
+</style>
+
+    <style>
+        /* ============ FLOATING CHAT BUTTON (Global) ============ */
+        .float-chat-global {
+            position: fixed;
+            bottom: 26px;
+            right: 26px;
+            z-index: 9999;
+            background: #E53935;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 13px 20px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-family: 'Inter', sans-serif;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 22px rgba(230, 57, 70, .5);
+            transition: all .2s;
+        }
+        .float-chat-global:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(230, 57, 70, .55); }
+        .float-chat-ic {
+            width: 28px; height: 28px;
+            background: rgba(255,255,255,.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem;
+        }
+        /* ============ CHATBOT WINDOW ============ */
+        .chatbot-window {
+            display: none;
+            position: fixed;
+            bottom: 90px;
+            right: 26px;
+            width: 360px;
+            max-height: 520px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+            z-index: 10000;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+        .chatbot-window.open { display: flex; }
+        .chatbot-header {
+            background: #E53935;
+            color: white;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chatbot-avatar {
+            width: 40px; height: 40px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+        .chatbot-header-info h4 { margin: 0; font-size: 1rem; }
+        .chatbot-header-info span { font-size: .78rem; opacity: .85; }
+        .chatbot-close {
+            margin-left: auto;
+            background: none; border: none; color: white;
+            font-size: 1.4rem; cursor: pointer; line-height: 1;
+        }
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f9fafb;
+        }
+        .chat-msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: .88rem;
+            line-height: 1.5;
+        }
+        .chat-msg.bot {
+            background: white;
+            border: 1px solid #e5e7eb;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .chat-msg.user {
+            background: #E53935;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .chatbot-input-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: .8rem 1rem;
+            border-top: 1px solid #e5e7eb;
+            background: white;
+        }
+        .chatbot-input {
+            flex: 1;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 25px;
+            padding: 9px 16px;
+            font-size: .88rem;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            transition: border-color .2s;
+        }
+        .chatbot-input:focus { border-color: #E53935; }
+        .chatbot-send {
+            width: 38px; height: 38px;
+            background: #E53935; color: white;
+            border: none; border-radius: 50%;
+            cursor: pointer; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: background .2s;
+        }
+        .chatbot-send:hover { background: #D32F2F; }
+        .chatbot-mic {
+            width: 38px; height: 38px;
+            background: #E53935; color: white;
+            border: none; border-radius: 50%;
+            cursor: pointer; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: all .2s;
+        }
+        .chatbot-mic.listening { background: #4caf50; animation: pulse .8s infinite; }
+        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    </style>
+
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--primary-red)"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            LifeLink
+        </div>
+        <nav>
+            <a href="home.html">Home</a>
+            <a href="finddonors.html">Find Donors</a>
+            <a href="bloodbanks.html">Blood Banks</a>
+            <a href="emergency.html">Emergency</a>
+            <a href="user_dashboard.html" class="active" id="navDashboard">Dashboard</a>
+            <a href="about_page.html">About</a>
+        </nav>
+        <div class="header-actions">
+            <!-- Replacing Register as Donor with Request Blood since it triggers our new form -->
+            <button class="icon-btn" id="bellBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <div class="badge">2</div>
+            </button>
+            <button class="icon-btn profile-btn" id="profileBtn">👤</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="dashboardView">
+            <div class="welcome-header">
+                <h1>Welcome back, Hero! 🩸</h1>
+                <p class="text-gray">Track your impact and continue saving lives</p>
+            </div>
+
+            <div class="card availability-card" style="margin-bottom: 2rem;">
+                <div>
+                    <h3 class="font-semibold" style="margin-bottom: 0.25rem;">Availability Status</h3>
+                    <p class="text-gray" style="font-size: 0.9rem;" id="availStatusText">You are currently available for donations</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="availToggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card bg-pink">
+                    <div class="bg-icon">🩸</div>
+                    <h3>Total Donations</h3>
+                    <div class="val">12</div>
+                </div>
+                <div class="stat-card bg-green">
+                    <div class="bg-icon">❤️</div>
+                    <h3>Lives Saved</h3>
+                    <div class="val">36</div>
+                </div>
+                <div class="stat-card bg-orange">
+                    <div class="bg-icon">🏆</div>
+                    <h3>Current Streak</h3>
+                    <div class="val">5</div>
+                </div>
+                <div class="stat-card bg-blue">
+                    <div class="bg-icon">🕒</div>
+                    <h3>Next Eligible In</h3>
+                    <div class="val">23d</div>
+                </div>
+            </div>
+
+            <div class="grid-layout">
+                <div class="left-col">
+                    <div class="card">
+                        <h3 class="font-bold" style="margin-bottom: 0.5rem;">Donation Cycle Progress</h3>
+                        <div class="flex justify-between text-gray" style="font-size: 0.9rem;">
+                            <span>Days until next donation</span>
+                            <span class="font-semibold" style="color:var(--text-dark)">23 days remaining</span>
+                        </div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill"></div></div>
+                        <p class="text-gray" style="font-size: 0.85rem;">You've completed 74% of your recovery period. Keep staying healthy!</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header-flex">
+                            <h3 class="font-bold">Recent Donations</h3>
+                            <a href="#" style="color:var(--primary-red); font-weight:600; text-decoration:none; font-size:0.9rem;">View All</a>
+                        </div>
+                        
+                        <div class="list-item">
+                            <div class="donation-item">
+                                <div class="blood-icon">🩸</div>
+                                <div>
+                                    <div class="font-bold">City General Hospital</div>
+                                    <div class="text-gray" style="font-size:0.85rem;">2024-01-15</div>
+                                </div>
+                                <div class="badge-status badge-completed">Completed</div>
+                            </div>
+                            <div class="grid-info">
+                                <div><span>Blood Group</span><p class="font-bold">O+</p></div>
+                                <div><span>Quantity</span><p class="font-bold">450ml</p></div>
+                                <div><span>Recipient</span><p class="font-bold">Emergency Surgery Patient</p></div>
+                            </div>
+                            <button class="btn-full-gray">📥 Download Certificate</button>
+                        </div>
+                        
+                        <div class="list-item" style="margin-top: 1rem;">
+                            <div class="donation-item">
+                                <div class="blood-icon">🩸</div>
+                                <div>
+                                    <div class="font-bold">Red Cross Blood Bank</div>
+                                    <div class="text-gray" style="font-size:0.85rem;">2023-11-20</div>
+                                </div>
+                                <div class="badge-status badge-completed">Completed</div>
+                            </div>
+                            <div class="grid-info">
+                                <div><span>Blood Group</span><p class="font-bold">O+</p></div>
+                                <div><span>Quantity</span><p class="font-bold">450ml</p></div>
+                                <div><span>Recipient</span><p class="font-bold">Cancer Treatment Patient</p></div>
+                            </div>
+                            <button class="btn-full-gray">📥 Download Certificate</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="font-bold">Donation Activity</h3>
+                        <div class="chart-container">
+                            <div class="bar-col"><div class="bar active" style="height: 120px;"></div>Jan</div>
+                            <div class="bar-col"><div class="bar inactive"></div>Feb</div>
+                            <div class="bar-col"><div class="bar active" style="height: 130px;"></div>Mar</div>
+                            <div class="bar-col"><div class="bar inactive"></div>Apr</div>
+                            <div class="bar-col"><div class="bar active" style="height: 110px;"></div>May</div>
+                            <div class="bar-col"><div class="bar inactive"></div>Jun</div>
+                            <div class="bar-col"><div class="bar active" style="height: 115px;"></div>Jul</div>
+                            <div class="bar-col"><div class="bar inactive"></div>Aug</div>
+                            <div class="bar-col"><div class="bar active" style="height: 125px;"></div>Sep</div>
+                            <div class="bar-col"><div class="bar inactive"></div>Oct</div>
+                            <div class="bar-col"><div class="bar active" style="height: 110px;"></div>Nov</div>
+                            <div class="bar-col"><div class="bar inactive"></div>Dec</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-col">
+                    <div class="card">
+                        <h3 class="font-bold" style="margin-bottom: 1.5rem;">Upcoming Appointments</h3>
+                        <div class="appointment-card">
+                            <div class="flex align-center gap-2 font-bold" style="color:var(--primary-red); margin-bottom:0.5rem;">
+                                📅 2024-02-20
+                            </div>
+                            <div class="text-gray" style="font-size:0.9rem; margin-bottom:0.25rem;">10:00 AM</div>
+                            <div class="text-gray" style="font-size:0.9rem;">City General Hospital</div>
+                            <div class="badge-status" style="background:#D1FAE5; color:#065F46; display:inline-block; margin-top:0.5rem;">Confirmed</div>
+                        </div>
+                        <button class="btn btn-solid" style="width:100%; justify-content:center; margin-top:1rem;">+ Schedule Donation</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="font-bold" style="margin-bottom: 1.5rem;">Nearby Urgent Requests</h3>
+                        <div class="urgent-card">
+                            <div class="flex justify-between align-center" style="margin-bottom: 0.5rem;">
+                                <h4 class="font-bold">John Anderson</h4>
+                                <span class="badge-status badge-urgent">URGENT</span>
+                            </div>
+                            <p class="text-gray" style="font-size:0.9rem; margin-bottom: 1rem;">City General Hospital</p>
+                            <div class="icon-text">🩸 O+ &nbsp;&nbsp; 📍 Downtown, 2.3 km away</div>
+                            <button class="btn btn-solid" style="width:100%; justify-content:center;">Respond to Request</button>
+                        </div>
+                        <div class="urgent-card" style="margin-bottom:0;">
+                            <div class="flex justify-between align-center" style="margin-bottom: 0.5rem;">
+                                <h4 class="font-bold">Maria Garcia</h4>
+                                <span class="badge-status badge-moderate">MODERATE</span>
+                            </div>
+                            <p class="text-gray" style="font-size:0.9rem; margin-bottom: 1rem;">Metro Medical Center</p>
+                            <div class="icon-text">🩸 O+ &nbsp;&nbsp; 📍 Westside, 4.1 km away</div>
+                            <button class="btn btn-solid" style="width:100%; justify-content:center;">Respond to Request</button>
+                        </div>
+                        <div style="text-align:center; margin-top:1rem;">
+                            <a href="emergency.html" style="color:var(--primary-red); font-weight:600; text-decoration:none; font-size:0.9rem;">View All Requests</a>
+                        </div>
+                    </div>
+
+                    <div class="card" style="background:#F0FDF4; border:none; border-radius: 16px;">
+                        <h3 class="font-bold" style="margin-bottom: 1.5rem;">Health Tips</h3>
+                        <div class="health-tip">
+                            <div class="health-tip-icon" style="color:#3B82F6;">💧</div>
+                            <div>
+                                <h4 class="font-bold" style="font-size:0.95rem;">Stay Hydrated</h4>
+                                <p class="text-gray" style="font-size:0.85rem;">Drink plenty of water before and after donation</p>
+                            </div>
+                        </div>
+                        <div class="health-tip">
+                            <div class="health-tip-icon" style="color:#10B981;">🥦</div>
+                            <div>
+                                <h4 class="font-bold" style="font-size:0.95rem;">Eat Iron-Rich Foods</h4>
+                                <p class="text-gray" style="font-size:0.85rem;">Include spinach, red meat, and beans in your diet</p>
+                            </div>
+                        </div>
+                        <div class="health-tip" style="margin-bottom:0;">
+                            <div class="health-tip-icon" style="color:#8B5CF6;">💤</div>
+                            <div>
+                                <h4 class="font-bold" style="font-size:0.95rem;">Get Enough Rest</h4>
+                                <p class="text-gray" style="font-size:0.85rem;">Ensure 7-8 hours of sleep before donation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="profileView" class="hidden">
+            <div class="profile-banner"></div>
+            <div class="profile-info-band">
+                <div class="profile-avatar">
+                    <div class="profile-avatar-inner">👤</div>
+                    <div style="position:absolute; bottom:5px; right:5px; background:#2563EB; color:white; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; border:2px solid white;">✓</div>
+                </div>
+                <div class="profile-details">
+                    <h2 class="profile-name">Sarah Johnson</h2>
+                    <div class="profile-tags">
+                        <span class="badge-tag tag-o">🩸 O+</span>
+                        <span class="badge-tag tag-avail">🟢 Available</span>
+                        <span class="badge-tag" style="background:transparent; color:var(--text-gray); border:none;">📍 Springfield, IL</span>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button class="btn btn-solid" id="openEditProfileBtn">✏️ Edit Profile</button>
+                    <button class="btn btn-outline" style="color:var(--text-dark); border-color:var(--border-color);">⚙️ Settings</button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active">Overview</div>
+                <div class="tab">Donation History</div>
+                <div class="tab">Badges & Achievements</div>
+            </div>
+
+            <div class="grid-layout" style="margin-top:0;">
+                <div class="left-col">
+                    <h3 class="font-bold" style="margin-bottom: 1.5rem; border-bottom:1px solid #E5E7EB; padding-bottom:0.5rem;">Personal Information</h3>
+                    <div class="info-grid" style="margin-bottom: 2rem;">
+                        <div class="info-item">
+                            <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+                            <div><span>Email</span><p id="profEmail">sarah.johnson@email.com</p></div>
+                        </div>
+                        <div class="info-item">
+                            <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+                            <div><span>Phone</span><p id="profPhone">+1 234-567-8901</p></div>
+                        </div>
+                        <div class="info-item">
+                            <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+                            <div><span>Date of Birth</span><p id="profDOB">1992-05-15</p></div>
+                        </div>
+                        <div class="info-item">
+                            <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+                            <div><span>Gender</span><p id="profGender">Female</p></div>
+                        </div>
+                        <div class="info-item" style="grid-column: 1 / -1;">
+                            <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+                            <div><span>Address</span><p id="profAddress">123 Maple Street, Downtown, Springfield, IL 62701</p></div>
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold" style="margin-bottom: 0.5rem;">Donation Status</h3>
+                    <div class="donation-status-grid" style="margin-bottom: 2rem;">
+                        <div class="status-box red">
+                            <span style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:0.25rem;">Last Donation</span>
+                            <div style="font-size:1.25rem; font-weight:700;">2024-01-15</div>
+                        </div>
+                        <div class="status-box green">
+                            <span style="font-size:0.85rem; font-weight:600; display:block; margin-bottom:0.25rem;">Next Eligible Date</span>
+                            <div style="font-size:1.25rem; font-weight:700;">2024-04-15</div>
+                            <span style="font-size:0.85rem; display:block; margin-top:0.25rem; color:#166534;">0 days remaining</span>
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold" style="margin-bottom: 0.5rem;">Emergency Contact</h3>
+                    <div class="info-grid bg-light" style="background:#F9FAFB; padding:1.5rem; border-radius:12px; margin-top:1rem;">
+                        <div class="info-item"><div><span>Name</span><p>John Johnson</p></div></div>
+                        <div class="info-item"><div><span>Phone</span><p>+1 234-567-8999</p></div></div>
+                        <div class="info-item" style="grid-column: 1 / -1;"><div><span>Relationship</span><p>Spouse</p></div></div>
+                    </div>
+                </div>
+
+                <div class="right-col">
+                    <h3 class="font-bold" style="margin-bottom: 1.5rem;">Impact Statistics</h3>
+                    
+                    <div class="impact-card">
+                        <div class="huge-heart">❤️</div>
+                        <div class="impact-num">36</div>
+                        <div class="text-gray" style="font-weight:500;">Lives Potentially Saved</div>
+                    </div>
+
+                    <div class="info-grid" style="margin-top: 1.5rem; gap:1rem;">
+                        <div class="card" style="padding:1rem; text-align:center; margin-bottom:0;">
+                            <div class="font-bold" style="font-size:1.5rem;">5.4 L</div>
+                            <div class="text-gray" style="font-size:0.8rem;">Total Blood Donated</div>
+                        </div>
+                        <div class="card" style="padding:1rem; text-align:center; margin-bottom:0;">
+                            <div class="font-bold" style="font-size:1.5rem;">4</div>
+                            <div class="text-gray" style="font-size:0.8rem;">Emergency Responses</div>
+                        </div>
+                    </div>
+
+                    <div class="score-box">
+                        <div class="flex justify-between align-center" style="margin-bottom:0.5rem;">
+                            <div class="font-bold flex align-center gap-2">🏆 Impact Score</div>
+                        </div>
+                        <div class="font-bold" style="font-size:1.5rem; color:#854D0E; margin-bottom:0.5rem;">92/100</div>
+                        <div class="text-gray" style="font-size:0.85rem;">You're in the Top 5% of all donors!</div>
+                    </div>
+
+                    <div style="margin-top:2rem;">
+                        <h4 class="font-bold" style="margin-bottom:0.5rem;">Next Milestone</h4>
+                        <div class="flex justify-between text-gray" style="font-size:0.9rem;">
+                            <span>Legend Badge</span>
+                            <span class="font-semibold" style="color:var(--text-dark)">12/20</span>
+                        </div>
+                        <div class="progress-bar-small"><div class="progress-bar-small-fill"></div></div>
+                        <div class="text-gray" style="font-size:0.85rem; margin-top:0.5rem;">8 more donations to unlock!</div>
+                    </div>
+
+                    <div class="card bg-pink" style="color:white; margin-top:2rem; margin-bottom:0; padding:2rem;">
+                        <h3 class="font-bold" style="font-size:1.25rem; margin-bottom:0.5rem;">Share Your Impact</h3>
+                        <p style="opacity:0.9; font-size:0.9rem; margin-bottom:1.5rem;">Inspire others by sharing your donation journey on social media!</p>
+                        <button class="btn btn-outline" style="width:100%; justify-content:center; border-color:white; color:var(--primary-red);">🔗 Share on Social Media</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Edit Profile Modal -->
+    <div class="modal" id="editProfileModal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeEditProfileBtn">&times;</span>
+            <h2 style="color:var(--text-dark); margin-bottom:1.5rem;">Edit Profile</h2>
+            <form id="editProfileForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="editEmail" value="sarah.johnson@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="editPhone" value="+1 234-567-8901" required>
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" id="editDOB" value="1992-05-15" required>
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <input type="text" id="editGender" value="Female">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" id="editAddress" value="123 Maple Street, Downtown, Springfield, IL 62701" required>
+                </div>
+                <button type="submit" class="btn btn-solid" style="width:100%; justify-content:center; margin-top:1rem; padding:1rem;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Dropdown Mock -->
+    <div id="notifDropdown" class="card hidden" style="position:fixed; top:70px; right:5%; width:300px; z-index:1000; padding:1rem;">
+        <h4 class="font-bold" style="margin-bottom:1rem; border-bottom:1px solid #E5E7EB; padding-bottom:0.5rem;">Recent Notifications</h4>
+        <div style="font-size:0.9rem; margin-bottom:0.5rem;"><strong style="color:var(--primary-red);">Urgent Request:</strong> O+ blood needed at City General.</div>
+        <div style="font-size:0.9rem; color:var(--text-gray);"><strong>Reminder:</strong> Your appointment is in 2 days.</div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const dashboardView = document.getElementById('dashboardView');
+        const profileView = document.getElementById('profileView');
+        const navDashboard = document.getElementById('navDashboard');
+        const profileBtn = document.getElementById('profileBtn');
+        const bellBtn = document.getElementById('bellBtn');
+        const notifDropdown = document.getElementById('notifDropdown');
+        const availToggle = document.getElementById('availToggle');
+        const availStatusText = document.getElementById('availStatusText');
+        
+        const openEditProfileBtn = document.getElementById('openEditProfileBtn');
+        const closeEditProfileBtn = document.getElementById('closeEditProfileBtn');
+        const editProfileModal = document.getElementById('editProfileModal');
+        const editProfileForm = document.getElementById('editProfileForm');
+
+        // View Toggling
+        profileBtn.addEventListener('click', () => {
+            dashboardView.classList.add('hidden');
+            profileView.classList.remove('hidden');
+            navDashboard.classList.remove('active');
+        });
+
+        navDashboard.addEventListener('click', (e) => {
+            e.preventDefault();
+            profileView.classList.add('hidden');
+            dashboardView.classList.remove('hidden');
+            navDashboard.classList.add('active');
+        });
+
+        // Notifications
+        bellBtn.addEventListener('click', () => {
+            notifDropdown.classList.toggle('hidden');
+        });
+        
+        // Hide notifdropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!bellBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
+                notifDropdown.classList.add('hidden');
+            }
+        });
+
+        // Availability Toggle
+        availToggle.addEventListener('change', (e) => {
+            if(e.target.checked) {
+                availStatusText.innerText = "You are currently available for donations";
+                availStatusText.style.color = "var(--text-gray)";
+            } else {
+                availStatusText.innerText = "You are currently unavailable";
+                availStatusText.style.color = "var(--primary-red)";
+            }
+        });
+
+        // Edit Profile Modal
+        openEditProfileBtn.addEventListener('click', () => {
+            editProfileModal.classList.add('active');
+        });
+        
+        closeEditProfileBtn.addEventListener('click', () => {
+            editProfileModal.classList.remove('active');
+        });
+
+        // Form Submit
+        editProfileForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Update profile info in DOM
+            document.getElementById('profEmail').innerText = document.getElementById('editEmail').value;
+            document.getElementById('profPhone').innerText = document.getElementById('editPhone').value;
+            document.getElementById('profDOB').innerText = document.getElementById('editDOB').value;
+            document.getElementById('profGender').innerText = document.getElementById('editGender').value;
+            document.getElementById('profAddress').innerText = document.getElementById('editAddress').value;
+            
+            editProfileModal.classList.remove('active');
+            
+            // Re-bind to ensure changes visually propagate smoothly
+            profileView.scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+
+    <!-- Request Blood Modal -->
+    <div class="req-modal" id="requestModalGlobal">
+        <div class="req-modal-content">
+            <span class="req-close-btn" id="closeRequestBtnGlobal">&times;</span>
+            <h2>Create Emergency Blood Request</h2>
+            <form id="bloodRequestFormGlobal">
+                <div class="req-form-group">
+                    <label for="patientName">Patient Name</label>
+                    <input type="text" id="patientNameGlobal" required placeholder="Full Name">
+                </div>
+                <div class="req-form-row">
+                    <div class="req-form-group">
+                        <label for="bloodGroup">Blood Group Needed</label>
+                        <select id="bloodGroupGlobal" required>
+                            <option value="">Select Type</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div class="req-form-group">
+                        <label for="unitsNeeded">Units Needed</label>
+                        <input type="number" id="unitsNeededGlobal" required min="1" placeholder="e.g. 2">
+                    </div>
+                </div>
+                <div class="req-form-row">
+                    <div class="req-form-group">
+                        <label for="severityLevel">Severity</label>
+                        <select id="severityLevelGlobal" required>
+                            <option value="critical">Critical</option>
+                            <option value="urgent">Urgent</option>
+                            <option value="moderate">Moderate</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="req-form-group">
+                    <label for="contactInfo">Contact Phone</label>
+                    <input type="text" id="contactInfoGlobal" required placeholder="+1 234 567 8900">
+                </div>
+                <div class="req-form-group">
+                    <label for="hospitalInfo">Hospital & Location</label>
+                    <input type="text" id="hospitalInfoGlobal" required placeholder="e.g. City General Hospital, Downtown">
+                </div>
+                <div class="req-form-group">
+                    <label for="medicalReport">Medical Report / Case Reason</label>
+                    <input type="text" id="medicalReportGlobal" required placeholder="e.g. Emergency Surgery, Accident Victim">
+                </div>
+                <div class="req-form-group">
+                    <label for="additionalNotes">Additional Notes</label>
+                    <textarea id="additionalNotesGlobal" rows="3" placeholder="Any specific requirements..."></textarea>
+                </div>
+                <button type="submit" class="req-btn-submit">Submit Request</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        // Modal Logic Unified
+        (function(){
+            const modal = document.getElementById('requestModalGlobal');
+            const openBtn = document.getElementById('openRequestBtn');
+            const closeBtn = document.getElementById('closeRequestBtnGlobal');
+            const form = document.getElementById('bloodRequestFormGlobal');
+            
+            if(openBtn) { openBtn.addEventListener('click', () => { modal.classList.add('active'); }); }
+            if(closeBtn) { closeBtn.addEventListener('click', () => { modal.classList.remove('active'); }); }
+            window.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.remove('active'); } });
+            
+            if(form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    modal.classList.remove('active');
+                    alert('Blood Request Submitted Successfully!');
+                });
+            }
+        })();
+    </script>
+
+
+    <!-- Floating Chat Button (Global) -->
+    <button class="float-chat-global" id="chatToggleBtn">
+        <div class="float-chat-ic">&#128172;</div>
+        Talk with Us
+    </button>
+
+    <!-- Chatbot Window -->
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <div class="chatbot-avatar">&#128241;</div>
+            <div class="chatbot-header-info">
+                <h4>Talk with Us</h4>
+                <span>Choose voice or text</span>
+            </div>
+            <button class="chatbot-close" id="chatCloseBtn">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="chat-msg bot">
+                &#128075; Hi! I'm the LifeLink assistant. How can I help you today?<br><br>
+                You can ask me about:<br>
+                &bull; <strong>Finding blood donors</strong><br>
+                &bull; <strong>Registration as a donor</strong><br>
+                &bull; <strong>Emergency blood requests</strong><br>
+                &bull; <strong>Blood banks near you</strong>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input class="chatbot-input" id="chatInput" type="text" placeholder="Type your message..." />
+            <button class="chatbot-send" id="chatSendBtn">&#10148;</button>
+            <button class="chatbot-mic" id="chatMicBtn" title="Voice Input">&#127908;</button>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        const toggleBtn = document.getElementById('chatToggleBtn');
+        const closeBtn = document.getElementById('chatCloseBtn');
+        const window_ = document.getElementById('chatbotWindow');
+        const input = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('chatSendBtn');
+        const micBtn = document.getElementById('chatMicBtn');
+        const msgs = document.getElementById('chatMessages');
+
+        if (!toggleBtn) return;
+
+        toggleBtn.addEventListener('click', () => window_.classList.toggle('open'));
+        closeBtn.addEventListener('click', () => window_.classList.remove('open'));
+
+        function appendMsg(text, type) {
+            const div = document.createElement('div');
+            div.className = 'chat-msg ' + type;
+            div.innerHTML = text;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        function getBotResponse(msg) {
+            const m = msg.toLowerCase();
+            if (m.includes('donor') || m.includes('donate') || m.includes('register'))
+                return '&#10084; You can register as a donor by scrolling to the <a href="home.html#regSection" style="color:#E53935">Register section</a> on our homepage. It takes less than 2 minutes!';
+            if (m.includes('blood bank') || m.includes('bloodbank'))
+                return '&#127973; Visit our <a href="bloodbanks.html" style="color:#E53935">Blood Banks</a> page to find verified blood banks near your location.';
+            if (m.includes('emergency') || m.includes('urgent'))
+                return '&#128680; For emergency blood requests, please visit our <a href="emergency.html" style="color:#E53935">Emergency</a> page or click "Request Blood" in the navigation bar.';
+            if (m.includes('find') || m.includes('search') || m.includes('need blood'))
+                return '&#128269; You can find active blood donors on our <a href="finddonors.html" style="color:#E53935">Find Donors</a> page. Use the search and filter tools to narrow results!';
+            if (m.includes('dashboard') || m.includes('account') || m.includes('history'))
+                return '&#128203; Check your donation history and profile on the <a href="user_dashboard.html" style="color:#E53935">Dashboard</a>.';
+            if (m.includes('hello') || m.includes('hi') || m.includes('hey'))
+                return '&#128075; Hello there! How can I assist you today with LifeLink?';
+            if (m.includes('thank'))
+                return '&#128522; You\'re welcome! Is there anything else I can help you with?';
+            if (m.includes('blood type') || m.includes('blood group') || m.includes('compatible'))
+                return '&#129656; Common compatibility: O- is universal donor, AB+ is universal recipient. Our platform matches you with compatible donors automatically!';
+            if (m.includes('contact') || m.includes('help') || m.includes('support'))
+                return '&#128222; You can reach our support team via the About page. We are available 24/7 for emergencies!';
+            return '&#129300; I\'m not sure about that. Try asking about <strong>donors</strong>, <strong>blood banks</strong>, <strong>emergency requests</strong>, or <strong>registration</strong>. Or visit our <a href="about_page.html" style="color:#E53935">About</a> page for more info!';
+        }
+
+        function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+            appendMsg(text, 'user');
+            input.value = '';
+            setTimeout(() => appendMsg(getBotResponse(text), 'bot'), 700);
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+        // Voice Input
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recog = new SpeechRecognition();
+            recog.continuous = false;
+            recog.interimResults = false;
+            recog.lang = 'en-US';
+            recog.onresult = (e) => {
+                input.value = e.results[0][0].transcript;
+                micBtn.classList.remove('listening');
+                sendMessage();
+            };
+            recog.onend = () => micBtn.classList.remove('listening');
+            micBtn.addEventListener('click', () => {
+                micBtn.classList.toggle('listening');
+                if (micBtn.classList.contains('listening')) recog.start();
+                else recog.stop();
+            });
+        } else {
+            micBtn.title = 'Voice not supported in this browser';
+            micBtn.style.opacity = '0.5';
+        }
+    })();
+    </script>
+
+</body>
+</html>

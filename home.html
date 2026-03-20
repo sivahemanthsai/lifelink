@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink - Blood Donation Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'inter', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: rgba(248, 246, 246, 0.651);
+        }
+
+        /* Variables */
+        :root {
+            --primary-red: #E53935;
+            --primary-red-hover: #D32F2F;
+            --red: #E53935;
+            --red-dark: #C62828;
+            --text-dark: #1F2937;
+            --text-gray: #6B7280;
+            --text-light-gray: #9CA3AF;
+            --bg-light: #F9FAFB;
+            --border-color: #E5E7EB;
+        }
+
+        /* Header - Glassmorphic (transparent over hero, blur on scroll) */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            height: 80px;
+            background-color: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        header.scrolled {
+            background-color: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid rgba(229, 231, 235, 0.8);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            transition: color 0.35s ease;
+        }
+
+        header.scrolled .logo {
+            color: #111827;
+        }
+
+        header nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        header nav a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.35s ease;
+        }
+
+        header nav a:hover {
+            color: #ffb3b3;
+        }
+
+        header nav a.active {
+            color: white;
+            font-weight: 600;
+        }
+
+        header.scrolled nav a {
+            color: #374151;
+        }
+
+        header.scrolled nav a:hover,
+        header.scrolled nav a.active {
+            color: #E53935;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        /* Register button: white outline on hero → red outline on scroll */
+        .btn-outline {
+            padding: 0.45rem 1.3rem;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            color: white;
+            background: transparent;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        header.scrolled .btn-outline {
+            border-color: #E53935;
+            color: #E53935;
+        }
+
+        header.scrolled .btn-outline:hover {
+            background: #E53935;
+            color: white;
+        }
+
+        /* Request Blood button: always solid red */
+        .btn-solid {
+            padding: 0.45rem 1.3rem;
+            border: none;
+            background: #E53935;
+            color: white;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(229, 57, 53, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        .btn-solid:hover {
+            background: #D32F2F;
+            box-shadow: 0 6px 20px rgba(229, 57, 53, 0.65);
+            transform: translateY(-1px);
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #E53935;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-secondary {
+            border: 2px solid white;
+            color: white;
+            background-color: transparent;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(139, 26, 26, 0.95), rgba(211, 47, 47, 0.85)),
+                url('hero_back.jpg') no-repeat center center/cover;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 2rem;
+            padding: 100px 2rem 4rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600"><path d="M0,100 Q100,50 150,150 Q200,250 100,350 Q50,400 0,450 L0,600 L400,600 L400,0 Q300,50 200,100 Q100,150 0,100" fill="rgba(192,57,43,0.1)"/></svg>') no-repeat;
+            background-size: cover;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            z-index: 2;
+            color: white;
+            margin-left: 50px;
+        }
+
+        .hero-subtitle {
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #f8e9e9;
+            margin-bottom: 1rem;
+            font-weight: 900;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            line-height: 1.2;
+            font-weight: 750px;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-title .highlight {
+            color: rgb(235, 9, 9);
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            color: #f0f0f0;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+        }
+
+        /* Stats Section */
+        .stats-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            z-index: 2;
+            margin-left: 100px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 450px;
+            min-height: auto;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #f0f0f0;
+            font-weight: 500;
+        }
+
+        .stat-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #4caf50;
+            border-radius: 50%;
+            margin-left: 0.5rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+                min-height: auto;
+                padding: 2rem 1rem;
+            }
+
+            .hero::before {
+                display: none;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .stats-container {
+                align-items: center;
+            }
+
+            .stat-card {
+                max-width: 100%;
+
+            }
+        }
+
+        /* Animations */
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hero-content {
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        .stats-container {
+            animation: slideInRight 0.8s ease-out 0.2s backwards;
+        }
+
+        .stat-card {
+            animation: slideInRight 0.8s ease-out backwards;
+        }
+
+        .stat-card:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+
+        .stat-card:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .stat-card:nth-child(3) {
+            animation-delay: 0.4s;
+
+        }
+
+        .be {
+            font-size: 50px;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: rgba(255, 255, 255, 0.884);
+            padding: 4rem 2rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .cta_block {
+            padding: 2rem;
+            max-width: 900px;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            gap: 2rem;
+        }
+
+        .cta-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            font-size: 1rem;
+            font-weight: 200;
+            color: #333;
+        }
+
+        .cta-heart {
+            width: 50px;
+            height: 50px;
+            background-color: #ffd4d8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .cta-description {
+            font-size: 1rem;
+            color: #666;
+            max-width: 600px;
+            line-height: 1.8;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-cta-primary {
+            background: linear-gradient(135deg, #ff5a7e, #ff7f9b);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 30px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-cta-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 90, 126, 0.3);
+        }
+
+        .btn-cta-secondary {
+            background: white;
+            color: #333;
+            padding: 1rem 2.5rem;
+            border-radius: 30px;
+            border: 2px solid #d4d4d4;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-cta-secondary:hover {
+            border-color: #ff5a7e;
+            color: #ff5a7e;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* FOOTER */
+        footer {
+            background: #0d1b2a;
+            color: #cbd5e1;
+        }
+
+        .ft {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 40px;
+            padding: 60px 80px;
+            margin-top: 10px;
+        }
+
+        .fb-brand .nav-brand {
+            color: #fff;
+            display: inline-flex;
+            margin-bottom: 12px;
+        }
+
+        .fb-brand p {
+            font-size: .85rem;
+            line-height: 1.7;
+            color: #94a3b8;
+            margin-bottom: 18px;
+        }
+
+        .socials {
+            display: flex;
+            gap: 10px;
+        }
+
+        .sl {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #334155;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: .85rem;
+            transition: all .2s;
+        }
+
+        .sl:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .fc h4 {
+            color: #fff;
+            font-size: .9rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .fc ul {
+            list-style: none;
+        }
+
+        .fc ul li {
+            margin-bottom: 9px;
+        }
+
+        .fc ul li a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: .85rem;
+            transition: color .2s;
+        }
+
+        .fc ul li a:hover {
+            color: var(--red);
+        }
+
+        .fm {
+            border-top: 1px solid #1e2d3d;
+            padding: 44px 80px;
+            text-align: center;
+        }
+
+        .fm h3 {
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .fm p {
+            color: #94a3b8;
+            font-size: .85rem;
+            margin-bottom: 22px;
+        }
+
+        .sub-form {
+            display: flex;
+            max-width: 420px;
+            margin: 0 auto;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .sub-form input {
+            flex: 1;
+            padding: 11px 18px;
+            background: #1e2d3d;
+            border: none;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: .85rem;
+            outline: none;
+        }
+
+        .sub-form input::placeholder {
+            color: #64748b;
+        }
+
+        .sub-form button {
+            padding: 11px 22px;
+            background: var(--red);
+            color: #fff;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .sub-form button:hover {
+            background: var(--red-dark);
+        }
+
+        .fbot {
+            border-top: 1px solid #1e2d3d;
+            padding: 18px 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .fbot p {
+            font-size: .8rem;
+            color: #64748b;
+        }
+
+        .fbot-links {
+            display: flex;
+            gap: 22px;
+        }
+
+        .fbot-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: .8rem;
+            transition: color .2s;
+        }
+
+        .fbot-links a:hover {
+            color: var(--red);
+        }
+
+        /* FLOAT CHAT */
+        .float-chat {
+            position: fixed;
+            bottom: 26px;
+            right: 26px;
+            z-index: 9999;
+            background: red;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 13px 20px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-family: 'Poppins', sans-serif;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 22px rgba(230, 57, 70, .5);
+            transition: all .2s;
+        }
+
+        .float-chat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(230, 57, 70, .55);
+        }
+
+        .chat-ic {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, .2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .95rem;
+        }
+
+
+
+        /* REGISTER */
+
+
+        .reg-wrap {
+            display: flex;
+            min-height: 580px;
+        }
+
+        .reg-left {
+            flex: 1;
+            background: linear-gradient(145deg, #e63946, #b00d17);
+            padding: 56px 48px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-left: 20px;
+            border-radius: 20px;
+        }
+
+        .reg-left h2 {
+            font-size: clamp(1.7rem, 2.5vw, 2.4rem);
+            font-weight: 900;
+            margin-bottom: 28px;
+        }
+
+        .perks {
+            list-style: none;
+            margin-bottom: 36px;
+        }
+
+        .perks li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: .92rem;
+            margin-bottom: 14px;
+        }
+
+        .perks li i {
+            color: #ffcdd2;
+        }
+
+        .tbox {
+            background: rgba(255, 255, 255, .15);
+            border-radius: 14px;
+            padding: 22px;
+            backdrop-filter: blur(6px);
+        }
+
+        .tperson {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .tavatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: #ffcdd2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .tperson h4 {
+            font-size: .9rem;
+            font-weight: 700;
+        }
+
+        .tperson span {
+            font-size: .78rem;
+            opacity: .8;
+        }
+
+        .tbox p {
+            font-size: .85rem;
+            font-style: italic;
+            opacity: .9;
+            line-height: 1.6;
+        }
+
+        .reg-right {
+            flex: 1;
+            padding: 56px 48px;
+            background: #fff;
+            margin-right: 20px;
+            border-radius: 20px;
+        }
+
+        .reg-right h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            margin-bottom: 28px;
+        }
+
+        .frow {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .fg {
+            flex: 1;
+        }
+
+        .fi {
+            width: 100%;
+            padding: 11px 15px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: .88rem;
+            color: #222;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .fi:focus {
+            border-color: var(--red);
+        }
+
+        .fi::placeholder {
+            color: #9ca3af;
+        }
+
+        .bg-label {
+            font-size: .85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .bg-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .bg-btn {
+            padding: 11px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            background: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .bg-btn:hover,
+        .bg-btn.sel {
+            border-color: var(--red);
+            background: #ffe5e5;
+            color: var(--red);
+        }
+
+        .loc-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .loc-row .fi {
+            flex: 1;
+        }
+
+        .loc-cur {
+            color: var(--red);
+            font-size: .8rem;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .terms-r {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 18px;
+            font-size: .83rem;
+        }
+
+        .terms-r input {
+            accent-color: var(--red);
+            width: 15px;
+            height: 15px;
+        }
+
+        .terms-r a {
+            color: var(--red);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn-reg {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: .95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .btn-reg:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(230, 57, 70, .35);
+        }
+
+        @media (max-width: 768px) {
+            .cta-section {
+                padding: 2rem 1rem;
+            }
+
+            .cta-header {
+                font-size: 1.5rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .btn-cta-primary,
+            .btn-cta-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .reg-wrap {
+                flex-direction: column;
+            }
+
+            .reg-left,
+            .reg-right {
+                padding: 36px 22px;
+            }
+
+
+        }
+    </style>
+    <style>
+        /* Request Blood Modal Styles */
+        .req-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .req-modal.active {
+            display: flex;
+        }
+
+        .req-modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .req-close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6B7280;
+        }
+
+        .req-modal-content h2 {
+            margin-bottom: 1.5rem;
+            color: #1F2937;
+        }
+
+        .req-form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .req-form-row .req-form-group {
+            flex: 1;
+        }
+
+        .req-form-group {
+            margin-bottom: 1rem;
+        }
+
+        .req-form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .req-form-group input,
+        .req-form-group select,
+        .req-form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            background-color: white;
+        }
+
+        .req-form-group input:focus,
+        .req-form-group select:focus,
+        .req-form-group textarea:focus {
+            border-color: #E53935;
+        }
+
+        .req-btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background-color: #E53935;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+    </style>
+
+    <style>
+        /* ============ FLOATING CHAT BUTTON (Global) ============ */
+        .float-chat-global {
+            position: fixed;
+            bottom: 26px;
+            right: 26px;
+            z-index: 9999;
+            background: #E53935;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 13px 20px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-family: 'Inter', sans-serif;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 22px rgba(230, 57, 70, .5);
+            transition: all .2s;
+        }
+
+        .float-chat-global:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(230, 57, 70, .55);
+        }
+
+        .float-chat-ic {
+            width: 28px;
+            height: 28px;
+            background: rgba(255, 255, 255, .2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .9rem;
+        }
+
+        /* ============ CHATBOT WINDOW ============ */
+        .chatbot-window {
+            display: none;
+            position: fixed;
+            bottom: 90px;
+            right: 26px;
+            width: 360px;
+            max-height: 520px;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+            z-index: 10000;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .chatbot-window.open {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: #E53935;
+            color: white;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chatbot-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .chatbot-header-info h4 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .chatbot-header-info span {
+            font-size: .78rem;
+            opacity: .85;
+        }
+
+        .chatbot-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f9fafb;
+        }
+
+        .chat-msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: .88rem;
+            line-height: 1.5;
+        }
+
+        .chat-msg.bot {
+            background: white;
+            border: 1px solid #e5e7eb;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-msg.user {
+            background: #E53935;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chatbot-input-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: .8rem 1rem;
+            border-top: 1px solid #e5e7eb;
+            background: white;
+        }
+
+        .chatbot-input {
+            flex: 1;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 25px;
+            padding: 9px 16px;
+            font-size: .88rem;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            transition: border-color .2s;
+        }
+
+        .chatbot-input:focus {
+            border-color: #E53935;
+        }
+
+        .chatbot-send {
+            width: 38px;
+            height: 38px;
+            background: #E53935;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .2s;
+        }
+
+        .chatbot-send:hover {
+            background: #D32F2F;
+        }
+
+        .chatbot-mic {
+            width: 38px;
+            height: 38px;
+            background: #E53935;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s;
+        }
+
+        .chatbot-mic.listening {
+            background: #4caf50;
+            animation: pulse .8s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <img src="lifelink_logo.png" alt="LifeLink Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+            LifeLink
+        </div>
+        <nav>
+            <a href="home.html" class="active">Home</a>
+            <a href="finddonors.html">Find Donors</a>
+            <a href="bloodbanks.html">Blood Banks</a>
+            <a href="emergency.html">Emergency</a>
+            <a href="user_dashboard.html">Dashboard</a>
+            <a href="about_page.html">About</a>
+        </nav>
+        <div class="header-actions">
+            <!-- Replacing Register as Donor with Request Blood since it triggers our new form -->
+            <button class="btn-outline" onclick="window.location.href='#regSection'">Register as Donor</button>
+            <button class="btn-solid" id="openRequestBtn">Request Blood</button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-subtitle">SAVE LIVES TODAY</div>
+            <h1 class="hero-title">Every Drop <br><span class="highlight">Counts</span><br><span class="be">Be Someone's
+                    Hero</span></h1>
+            <p class="hero-description">
+                Join our community of lifesavers. Connect with those in need and make a difference with every donation.
+            </p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary btn-large" onclick="window.location.href='finddonors.html'">Find Blood
+                    Now →</button>
+                <button class="btn btn-secondary btn-large" onclick="window.location.href='#regSection'">Register as
+                    Donor ♥</button>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number">2,847</div>
+                <div class="stat-label">Active Donors</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">156</div>
+                <div class="stat-label">Lives Saved This Month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">23</div>
+                <div class="stat-label">Emergency Requests <span class="stat-indicator"></span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" id="cta">
+        <div class="cta_block">
+            <div class="cta-header">
+                <div class="cta-heart">❤️</div>
+                <h2>Ready to Make a Difference?</h2>
+            </div>
+            <p class="cta-description">
+                Join thousands of donors who are saving lives every day. Your blood type
+                could be exactly what someone needs right now.
+            </p>
+            <div class="cta-buttons">
+                <button class="btn-cta-primary" onclick="window.location.href='#regSection'">👤 Register Now</button>
+                <button class="btn-cta-secondary" onclick="window.location.href='finddonors.html'">🔍 Find
+                    Donors</button>
+            </div>
+        </div>
+    </section>
+    <!-- REGISTER -->
+    <section class="reg-wrap" id="regSection">
+
+        <div class="reg-left">
+            <h2>Join Our Community</h2>
+            <ul class="perks">
+                <li><i class="fas fa-check-circle"></i> Get notified about urgent requests in your area</li>
+                <li><i class="fas fa-check-circle"></i> Track your donation history and impact</li>
+                <li><i class="fas fa-check-circle"></i> Connect with verified blood banks and hospitals</li>
+            </ul>
+            <div class="tbox">
+                <div class="tperson">
+                    <div class="tavatar">👩‍⚕️</div>
+                    <div>
+                        <h4>Sarah Johnson</h4>
+                        <span>24 donations</span>
+                    </div>
+                </div>
+                <p>"Being part of this community has been incredibly rewarding. I've helped save lives and met amazing
+                    people along the way."</p>
+            </div>
+        </div>
+        <div class="reg-right">
+            <h2>Register as Donor</h2>
+            <div class="frow">
+                <div class="fg"><input class="fi" type="text" placeholder="Full Name"></div>
+                <div class="fg"><input class="fi" type="email" placeholder="Email"></div>
+            </div>
+            <div style="margin-bottom:14px"><input class="fi" type="tel" placeholder="Phone Number" style="width:100%">
+            </div>
+            <p class="bg-label">Blood Group</p>
+            <div class="bg-grid">
+                <button class="bg-btn" onclick="selBlood(this)">O+</button>
+                <button class="bg-btn" onclick="selBlood(this)">O-</button>
+                <button class="bg-btn" onclick="selBlood(this)">A+</button>
+                <button class="bg-btn" onclick="selBlood(this)">A-</button>
+                <button class="bg-btn" onclick="selBlood(this)">B+</button>
+                <button class="bg-btn" onclick="selBlood(this)">B-</button>
+                <button class="bg-btn" onclick="selBlood(this)">AB+</button>
+                <button class="bg-btn" onclick="selBlood(this)">AB-</button>
+            </div>
+            <div style="margin-bottom:14px"><input class="fi" type="date" style="width:100%"></div>
+            <div class="loc-row">
+                <input class="fi" type="text" placeholder="Your Location">
+                <button class="loc-cur"><i class="fas fa-map-marker-alt"></i> Use Current</button>
+            </div>
+            <div class="terms-r">
+                <input type="checkbox" id="tc">
+                <label for="tc">I agree to the <a href="#">Terms and Conditions</a></label>
+            </div>
+            <button class="btn-reg">Complete Registration</button>
+        </div>
+
+    </section>
+    <!-- FOOTER -->
+    <footer>
+        <div class="ft">
+            <div class="fb-brand">
+                <a class="nav-brand" href="#" style="color:#fff">
+                    <div class="logo-box"><i class="fas fa-heart"></i></div>
+                    LifeLink
+                </a>
+                <p>Connecting donors with those in need.<br>Every drop counts in saving lives.</p>
+                <div class="socials">
+                    <a href="#" class="sl"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="sl"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="sl"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="sl"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="fc">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Find Donors</a></li>
+                    <li><a href="#">Blood Requests</a></li>
+                    <li><a href="#">About Us</a></li>
+                </ul>
+            </div>
+            <div class="fc">
+                <h4>For Donors</h4>
+                <ul>
+                    <li><a href="#">Register as Donor</a></li>
+                    <li><a href="#">Donor Profile</a></li>
+                    <li><a href="#">Donation History</a></li>
+                    <li><a href="#">Eligibility Check</a></li>
+                </ul>
+            </div>
+            <div class="fc">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Feedback</a></li>
+                    <li><a href="#">Admin Login</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="fm">
+            <h3>Stay Updated</h3>
+            <p>Get notified about urgent blood requests in your area</p>
+            <div class="sub-form">
+                <input type="email" placeholder="Enter your email">
+                <button>Subscribe →</button>
+            </div>
+        </div>
+        <div class="fbot">
+            <p>© 2024 LifeLink. All rights reserved.</p>
+            <div class="fbot-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Powered by Readdy</a>
+            </div>
+        </div>
+    </footer>
+
+
+
+    <script>
+        // Glassmorphic header: toggle 'scrolled' class based on scroll position
+        (function () {
+            const header = document.querySelector('header');
+            if (!header) return;
+            function onScroll() {
+                if (window.scrollY > 60) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll(); // run on load
+        })();
+    </script>
+
+    <script>
+        function navigate(page) {
+            console.log('Navigating to:', page);
+            // Remove active class from all links
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            // Add active class to clicked link
+            event.target.classList.add('active');
+        }
+
+        // Set active link on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentPage = 'home';
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                if (link.getAttribute('href') === '#' + currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        function openModal(action) {
+            let message = '';
+            switch (action) {
+                case 'register':
+                    message = 'Redirecting to Donor Registration form...';
+                    break;
+                case 'request':
+                    message = 'Opening Blood Request form...';
+                    break;
+                case 'blood':
+                    message = 'Finding available blood donors...';
+                    break;
+                case 'donor':
+                    message = 'Starting Donor Registration...';
+                    break;
+            }
+            alert(message);
+            // Add actual modal or form logic here
+        }
+
+        // Smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                }
+            });
+        });
+
+        document.querySelectorAll('.stat-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+
+    <!-- Request Blood Modal -->
+    <div class="req-modal" id="requestModalGlobal">
+        <div class="req-modal-content">
+            <span class="req-close-btn" id="closeRequestBtnGlobal">&times;</span>
+            <h2>Create Emergency Blood Request</h2>
+            <form id="bloodRequestFormGlobal">
+                <div class="req-form-group">
+                    <label for="patientName">Patient Name</label>
+                    <input type="text" id="patientNameGlobal" required placeholder="Full Name">
+                </div>
+                <div class="req-form-row">
+                    <div class="req-form-group">
+                        <label for="bloodGroup">Blood Group Needed</label>
+                        <select id="bloodGroupGlobal" required>
+                            <option value="">Select Type</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div class="req-form-group">
+                        <label for="unitsNeeded">Units Needed</label>
+                        <input type="number" id="unitsNeededGlobal" required min="1" placeholder="e.g. 2">
+                    </div>
+                </div>
+                <div class="req-form-row">
+                    <div class="req-form-group">
+                        <label for="severityLevel">Severity</label>
+                        <select id="severityLevelGlobal" required>
+                            <option value="critical">Critical</option>
+                            <option value="urgent">Urgent</option>
+                            <option value="moderate">Moderate</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="req-form-group">
+                    <label for="contactInfo">Contact Phone</label>
+                    <input type="text" id="contactInfoGlobal" required placeholder="+1 234 567 8900">
+                </div>
+                <div class="req-form-group">
+                    <label for="hospitalInfo">Hospital & Location</label>
+                    <input type="text" id="hospitalInfoGlobal" required
+                        placeholder="e.g. City General Hospital, Downtown">
+                </div>
+                <div class="req-form-group">
+                    <label for="medicalReport">Medical Report / Case Reason</label>
+                    <input type="text" id="medicalReportGlobal" required
+                        placeholder="e.g. Emergency Surgery, Accident Victim">
+                </div>
+                <div class="req-form-group">
+                    <label for="additionalNotes">Additional Notes</label>
+                    <textarea id="additionalNotesGlobal" rows="3" placeholder="Any specific requirements..."></textarea>
+                </div>
+                <button type="submit" class="req-btn-submit">Submit Request</button>
+            </form>
+        </div>
+    </div>
+    <script>
+        // Modal Logic Unified
+        (function () {
+            const modal = document.getElementById('requestModalGlobal');
+            const openBtn = document.getElementById('openRequestBtn');
+            const closeBtn = document.getElementById('closeRequestBtnGlobal');
+            const form = document.getElementById('bloodRequestFormGlobal');
+
+            if (openBtn) { openBtn.addEventListener('click', () => { modal.classList.add('active'); }); }
+            if (closeBtn) { closeBtn.addEventListener('click', () => { modal.classList.remove('active'); }); }
+            window.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.remove('active'); } });
+
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    modal.classList.remove('active');
+                    alert('Blood Request Submitted Successfully!');
+                });
+            }
+        })();
+    </script>
+
+
+    <!-- Floating Chat Button (Global) -->
+    <button class="float-chat-global" id="chatToggleBtn">
+        <div class="float-chat-ic">&#128172;</div>
+        Talk with Us
+    </button>
+
+    <!-- Chatbot Window -->
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <div class="chatbot-avatar">&#128241;</div>
+            <div class="chatbot-header-info">
+                <h4>Talk with Us</h4>
+                <span>Choose voice or text</span>
+            </div>
+            <button class="chatbot-close" id="chatCloseBtn">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="chat-msg bot">
+                &#128075; Hi! I'm the LifeLink assistant. How can I help you today?<br><br>
+                You can ask me about:<br>
+                &bull; <strong>Finding blood donors</strong><br>
+                &bull; <strong>Registration as a donor</strong><br>
+                &bull; <strong>Emergency blood requests</strong><br>
+                &bull; <strong>Blood banks near you</strong>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input class="chatbot-input" id="chatInput" type="text" placeholder="Type your message..." />
+            <button class="chatbot-send" id="chatSendBtn">&#10148;</button>
+            <button class="chatbot-mic" id="chatMicBtn" title="Voice Input">&#127908;</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const toggleBtn = document.getElementById('chatToggleBtn');
+            const closeBtn = document.getElementById('chatCloseBtn');
+            const window_ = document.getElementById('chatbotWindow');
+            const input = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('chatSendBtn');
+            const micBtn = document.getElementById('chatMicBtn');
+            const msgs = document.getElementById('chatMessages');
+
+            if (!toggleBtn) return;
+
+            toggleBtn.addEventListener('click', () => window_.classList.toggle('open'));
+            closeBtn.addEventListener('click', () => window_.classList.remove('open'));
+
+            function appendMsg(text, type) {
+                const div = document.createElement('div');
+                div.className = 'chat-msg ' + type;
+                div.innerHTML = text;
+                msgs.appendChild(div);
+                msgs.scrollTop = msgs.scrollHeight;
+            }
+
+            function getBotResponse(msg) {
+                const m = msg.toLowerCase();
+                if (m.includes('donor') || m.includes('donate') || m.includes('register'))
+                    return '&#10084; You can register as a donor by scrolling to the <a href="home.html#regSection" style="color:#E53935">Register section</a> on our homepage. It takes less than 2 minutes!';
+                if (m.includes('blood bank') || m.includes('bloodbank'))
+                    return '&#127973; Visit our <a href="bloodbanks.html" style="color:#E53935">Blood Banks</a> page to find verified blood banks near your location.';
+                if (m.includes('emergency') || m.includes('urgent'))
+                    return '&#128680; For emergency blood requests, please visit our <a href="emergency.html" style="color:#E53935">Emergency</a> page or click "Request Blood" in the navigation bar.';
+                if (m.includes('find') || m.includes('search') || m.includes('need blood'))
+                    return '&#128269; You can find active blood donors on our <a href="finddonors.html" style="color:#E53935">Find Donors</a> page. Use the search and filter tools to narrow results!';
+                if (m.includes('dashboard') || m.includes('account') || m.includes('history'))
+                    return '&#128203; Check your donation history and profile on the <a href="user_dashboard.html" style="color:#E53935">Dashboard</a>.';
+                if (m.includes('hello') || m.includes('hi') || m.includes('hey'))
+                    return '&#128075; Hello there! How can I assist you today with LifeLink?';
+                if (m.includes('thank'))
+                    return '&#128522; You are welcome! Is there anything else I can help you with?';
+                if (m.includes('blood type') || m.includes('blood group') || m.includes('compatible'))
+                    return '&#129656; Common compatibility: O- is universal donor, AB+ is universal recipient. Our platform matches you with compatible donors automatically!';
+                if (m.includes('contact') || m.includes('help') || m.includes('support'))
+                    return '&#128222; You can reach our support team via the About page. We are available 24/7 for emergencies!';
+                return '&#129300; I am not sure about that. Try asking about <strong>donors</strong>, <strong>blood banks</strong>, <strong>emergency requests</strong>, or <strong>registration</strong>. Or visit our <a href="about_page.html" style="color:#E53935">About</a> page for more info!';
+            }
+
+            function sendMessage() {
+                const text = input.value.trim();
+                if (!text) return;
+                appendMsg(text, 'user');
+                input.value = '';
+                setTimeout(() => appendMsg(getBotResponse(text), 'bot'), 700);
+            }
+
+            sendBtn.addEventListener('click', sendMessage);
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage(); });
+
+            // Voice Input
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                const recog = new SpeechRecognition();
+                recog.continuous = false;
+                recog.interimResults = false;
+                recog.lang = 'en-US';
+                recog.onresult = (e) => {
+                    input.value = e.results[0][0].transcript;
+                    micBtn.classList.remove('listening');
+                    sendMessage();
+                };
+                recog.onend = () => micBtn.classList.remove('listening');
+                micBtn.addEventListener('click', () => {
+                    micBtn.classList.toggle('listening');
+                    if (micBtn.classList.contains('listening')) recog.start();
+                    else recog.stop();
+                });
+            } else {
+                micBtn.title = 'Voice not supported in this browser';
+                micBtn.style.opacity = '0.5';
+            }
+        })();
+    </script>
+
+</body>
+
+</html>
